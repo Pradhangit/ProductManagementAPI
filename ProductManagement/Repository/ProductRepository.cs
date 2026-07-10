@@ -1,5 +1,4 @@
-﻿using Dapper;
-using ProductManagement.Data;
+﻿using ProductManagement.Data;
 using ProductManagement.DTOs;
 using ProductManagement.Models;
 using ProductManagement.Repository.Interfaces;
@@ -10,52 +9,31 @@ namespace ProductManagement.Repository
 {
     public class ProductRepository : IProductRepository
     {
+        private readonly AppDbContext _context;
 
-        private readonly DapperContext _context;
-
-
-        public ProductRepository(DapperContext context)
+        public ProductRepository(AppDbContext context)
         {
             _context = context;
         }
 
-
-
         public int Insert(ProductDTO productDTO)
         {
-            DynamicParameters param = new DynamicParameters();
-            param.Add("@Action", "INSERT");
-            param.Add("@ProductName", productDTO.ProductName);
-            param.Add("@CreatedDate", DateTime.Now);
+            Product5362 product = new Product5362
+            {
+                ProductName = productDTO.ProductName,
+                CreatedDate = DateTime.Now
+            };
 
-            using var connection = _context.CreateConnection();
+            _context.Products.Add(product);
+            _context.SaveChanges();
 
-            return connection.QuerySingle<int>(
-                "sp_ProductManagement5362",
-                param,
-                commandType: CommandType.StoredProcedure
-            );
-
+            return product.ProductId;
         }
-
-
 
         public List<Product5362> GetProducts()
         {
-
-            DynamicParameters param = new DynamicParameters();
-            param.Add("@Action", "GET");
-
-            using var connection = _context.CreateConnection();
-
-            return connection.Query<Product5362>(
-                "sp_ProductManagement5362",
-                param,
-                commandType: CommandType.StoredProcedure
-            ).ToList();
-
+            return _context.Products.ToList();
         }
-
 
     }
 }

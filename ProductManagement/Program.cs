@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using ProductManagement.Data;
@@ -6,6 +7,7 @@ using ProductManagement.Repository;
 using ProductManagement.Repository.Interfaces;
 using ProductManagement.Services;
 using System.Text;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -55,22 +57,21 @@ builder.Services.AddSwaggerGen(options =>
 
 
 
-// ================================
-// Dapper Context
-// ================================
+// EF Core Context
 
-builder.Services.AddSingleton<DapperContext>();
+builder.Services.AddDbContext<AppDbContext>(
+    options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
 
-
-// ================================
-// Repository Dependency Injection
-// ================================
+// Repository
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
-
 
 
 // ================================

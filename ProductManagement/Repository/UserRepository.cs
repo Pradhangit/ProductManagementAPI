@@ -1,5 +1,4 @@
-﻿using Dapper;
-using ProductManagement.Data;
+﻿using ProductManagement.Data;
 using ProductManagement.DTOs;
 using ProductManagement.Models;
 using ProductManagement.Repository.Interfaces;
@@ -11,10 +10,9 @@ namespace ProductManagement.Repository
     public class UserRepository : IUserRepository
     {
 
-        private readonly DapperContext _context;
+        private readonly AppDbContext _context;
 
-
-        public UserRepository(DapperContext context)
+        public UserRepository(AppDbContext context)
         {
             _context = context;
         }
@@ -24,49 +22,40 @@ namespace ProductManagement.Repository
         public int Register(RegisterDTO registerDTO)
         {
 
-            DynamicParameters param = new DynamicParameters();
+            User5362 user = new User5362
+            {
+
+                UserName = registerDTO.UserName,
+
+                Password = registerDTO.Password,
+
+                FullName = registerDTO.FullName,
+
+                RoleId = registerDTO.RoleId,
+
+                CreatedDate = DateTime.Now
+            };
 
 
-            param.Add("@Action", "REGISTER");
+            _context.Users.Add(user);
 
-            param.Add("@UserName", registerDTO.UserName);
-
-            param.Add("@Password", registerDTO.Password);
-
-            param.Add("@FullName", registerDTO.FullName);
-
-            param.Add("@RoleId", registerDTO.RoleId);
-
-            param.Add("@CreatedDate", DateTime.Now);
+            _context.SaveChanges();
 
 
-
-            using var connection = _context.CreateConnection();
-
-
-            return connection.QuerySingle<int>(
-                "sp_UserManagement5362",
-                param,
-                commandType: CommandType.StoredProcedure
-            );
-
+            return user.UserId;
         }
-
 
 
         public User5362? Login(LoginDTO loginDTO)
         {
 
-            DynamicParameters param = new DynamicParameters();
-            param.Add("@Action", "LOGIN");
-            param.Add("@UserName", loginDTO.UserName);
-            param.Add("@Password", loginDTO.Password);
-
-            using var connection = _context.CreateConnection();
-
-            return connection.QueryFirstOrDefault<User5362>("sp_UserManagement5362",param,commandType: CommandType.StoredProcedure);
+            return _context.Users
+                .FirstOrDefault(x =>
+                    x.UserName == loginDTO.UserName
+                    &&
+                    x.Password == loginDTO.Password
+                );
 
         }
-
     }
 }
